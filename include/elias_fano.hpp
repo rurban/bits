@@ -328,7 +328,9 @@ private:
     }
     template <typename Visitor, typename T>
     static void visit_impl(const std::string, Visitor& visitor, T&& t) {
-        visitor.dump("bits::elias_fano(");
+        // with the template arguments
+        visitor.dump(essentials::demangle(typeid(T).name()));
+        visitor.dump("(");
         visitor.visit("m_back", t.m_back);
         visitor.dump(", ");
         visitor.visit("m_high_bits", t.m_high_bits);
