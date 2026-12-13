@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstring>
 #include <vector>
 
 #include "essentials.hpp"
@@ -177,7 +178,10 @@ struct bit_vector  //
     // fast and unsafe version: it retrieves at least 56 bits
     uint64_t get_word56(uint64_t pos) const {
         const char* base_ptr = reinterpret_cast<const char*>(m_data.data());
-        return *(reinterpret_cast<uint64_t const*>(base_ptr + (pos >> 3))) >> (pos & 7);
+        // unaligned: memcpy is a single load where allowed, and is no UB
+        uint64_t word;
+        std::memcpy(&word, base_ptr + (pos >> 3), sizeof(uint64_t));
+        return word >> (pos & 7);
     }
 
     // pad with zeros if extension further size is needed
